@@ -1,0 +1,7 @@
+{
+  "name": "VoidBeta Secure Portal",
+  "description": "A minimalist, high-security login portal featuring a secret access code and an AI-powered void assistant.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
