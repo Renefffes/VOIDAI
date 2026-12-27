@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <title>Telegram Mini App</title>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        height: 100%;
+        background: #000000;
+        color: #ffffff;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -webkit-tap-highlight-color: transparent;
+        overflow: hidden;
+      }
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        min-height: 100dvh;
+      }
+      .x-phone {
+        position: relative;
+        width: 390px;
+        height: 844px;
+        max-height: calc(100vh - 32px);
+        background: #000000;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 48px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      @media (max-width: 500px) {
+        .x-phone {
+          width: 100vw;
+          height: 100vh;
+          height: 100dvh;
+          max-height: none;
+          border: 0;
+          border-radius: 0;
+        }
+      }
+
+      /* Telegram mini app header */
+      .x-header {
+        flex: 0 0 auto;
+        height: 56px;
+        padding: 0 8px;
+        padding-top: env(safe-area-inset-top, 0);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #000000;
+      }
+      .x-header button {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        color: #8e8e93;
+        font: inherit;
+        font-size: 17px;
+        min-width: 44px;
+        height: 44px;
+        padding: 0 8px;
+        border-radius: 22px;
+        cursor: pointer;
+      }
+      .x-header .x-more { font-size: 22px; letter-spacing: 1px; line-height: 1; }
+      .x-header button:focus-visible { outline: 2px solid #8e8e93; outline-offset: 2px; }
+
+      /* Pages */
+      .x-pages { padding-top: env(safe-area-inset-top, 0); position: relative; flex: 1 1 auto; background: #000000; }
+      .x-page { position: absolute; inset: 0; background: #000000; }
+      .x-page[hidden] { display: none; }
+
+      /* Floating tab bar */
+      .x-tabbar {
+        position: absolute;
+        left: 16px;
+        right: 16px;
+        bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+        height: 64px;
+        padding: 0 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        background: #000000;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 999px;
+        z-index: 2;
+      }
+      .x-tab {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        padding: 0;
+        width: 56px;
+        height: 56px;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        border-radius: 50%;
+      }
+      .x-tab__disc {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: transparent;
+        color: #8e8e93;
+        transform: scale(0.92);
+        transition: background-color 200ms ease, color 200ms ease, transform 200ms ease;
+      }
+      .x-tab svg { width: 24px; height: 24px; display: block; }
+      .x-tab[aria-selected="true"] .x-tab__disc {
+        background: #ffffff;
+        color: #000000;
+        transform: scale(1);
+      }
+      .x-tab:hover:not([aria-selected="true"]) .x-tab__disc { color: #c7c7cc; }
+      .x-tab:focus-visible { outline: none; }
+      .x-tab:focus-visible .x-tab__disc { box-shadow: 0 0 0 2px #000000, 0 0 0 4px #8e8e93; }
+
+      /* iOS home indicator */
+      .x-home-indicator {
+        position: absolute;
+        left: 50%;
+        bottom: 8px;
+        width: 134px;
+        height: 5px;
+        margin-left: -67px;
+        border-radius: 3px;
+        background: #ffffff;
+        z-index: 2;
+      }
+
+      /* Header menu and notice */
+      .x-menu {
+        position: absolute;
+        top: calc(52px + env(safe-area-inset-top, 0px));
+        right: 12px;
+        min-width: 200px;
+        padding: 6px;
+        background: #1c1c1e;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        z-index: 5;
+        transform-origin: top right;
+        transition: opacity 200ms ease, transform 200ms ease;
+      }
+      .x-menu[hidden] { display: none; }
+      .x-menu button {
+        appearance: none;
+        display: block;
+        width: 100%;
+        min-height: 44px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: #ffffff;
+        font: inherit;
+        font-size: 16px;
+        text-align: left;
+        cursor: pointer;
+      }
+      .x-menu button:hover, .x-menu button:focus-visible { background: rgba(255, 255, 255, 0.08); outline: none; }
+      .x-toast {
+        position: absolute;
+        left: 50%;
+        top: calc(64px + env(safe-area-inset-top, 0px));
+        transform: translateX(-50%);
+        padding: 10px 16px;
+        background: #1c1c1e;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 999px;
+        color: #ffffff;
+        font-size: 14px;
+        white-space: nowrap;
+        z-index: 5;
+      }
+      .x-toast[hidden] { display: none; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .x-tab__disc, .x-menu { transition: none; }
+      }
+    </style>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  </head>
+  <body>
+    <div class="x-phone" id="app">
+
+      <main class="x-pages">
+        <section class="x-page" id="page-home" role="tabpanel" aria-label="Home"></section>
+        <section class="x-page" id="page-accounts" role="tabpanel" aria-label="Accounts" hidden></section>
+        <section class="x-page" id="page-wallet" role="tabpanel" aria-label="Wallet" hidden></section>
+        <section class="x-page" id="page-settings" role="tabpanel" aria-label="Settings" hidden></section>
+      </main>
+
+      <nav class="x-tabbar" role="tablist" aria-label="Main navigation">
+        <button type="button" class="x-tab" role="tab" aria-label="Home" aria-selected="true" aria-controls="page-home" data-page="page-home">
+          <span class="x-tab__disc">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          </span>
+        </button>
+        <button type="button" class="x-tab" role="tab" aria-label="Accounts" aria-selected="false" aria-controls="page-accounts" data-page="page-accounts" tabindex="-1">
+          <span class="x-tab__disc">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </span>
+        </button>
+        <button type="button" class="x-tab" role="tab" aria-label="Wallet" aria-selected="false" aria-controls="page-wallet" data-page="page-wallet" tabindex="-1">
+          <span class="x-tab__disc">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+          </span>
+        </button>
+        <button type="button" class="x-tab" role="tab" aria-label="Settings" aria-selected="false" aria-controls="page-settings" data-page="page-settings" tabindex="-1">
+          <span class="x-tab__disc">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+          </span>
+        </button>
+      </nav>
+
+      <div class="x-home-indicator" aria-hidden="true"></div>
+    </div>
+
+    <script>
+      (function () {
+        var tabs = Array.prototype.slice.call(document.querySelectorAll(".x-tab"));
+        var pages = Array.prototype.slice.call(document.querySelectorAll(".x-page"));
+        var tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+
+        function select(tab, focus) {
+          tabs.forEach(function (t) {
+            var on = t === tab;
+            t.setAttribute("aria-selected", on ? "true" : "false");
+            t.tabIndex = on ? 0 : -1;
+          });
+          pages.forEach(function (p) {
+            p.hidden = p.id !== tab.getAttribute("data-page");
+          });
+          if (focus) tab.focus();
+          if (tg && tg.HapticFeedback && tg.HapticFeedback.selectionChanged) {
+            try { tg.HapticFeedback.selectionChanged(); } catch (e) {}
+          }
+        }
+
+        tabs.forEach(function (tab, i) {
+          tab.addEventListener("click", function () { select(tab, false); });
+          tab.addEventListener("keydown", function (e) {
+            var next = null;
+            if (e.key === "ArrowRight") next = tabs[(i + 1) % tabs.length];
+            else if (e.key === "ArrowLeft") next = tabs[(i - 1 + tabs.length) % tabs.length];
+            else if (e.key === "Home") next = tabs[0];
+            else if (e.key === "End") next = tabs[tabs.length - 1];
+            if (next) { e.preventDefault(); select(next, true); }
+          });
+        });
+
+        if (window.Telegram && Telegram.WebApp) {
+          try {
+            Telegram.WebApp.ready();
+            Telegram.WebApp.expand();
+            Telegram.WebApp.setHeaderColor("#000000");
+            Telegram.WebApp.setBackgroundColor("#000000");
+          } catch (e) {}
+        }
+      })();
+    </script>
+  </body>
+</html>
